@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RubikPRO — F2L · OLL · PLL Trainer</title>
+  <meta name="description" content="Premium speedcubing trainer: F2L, OLL, PLL, fingertricks, SRS, drill mode, timer. Offline-first PWA." />
+  <meta name="theme-color" content="#00f5c3" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RubikPRO" />
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Azeret+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+</head>
+<body>
+
+<div id="app" data-mode="study">
+
+  <!-- ═══ HEADER ══════════════════════════════════════════════ -->
+  <header id="header">
+    <button id="btn-sidebar-toggle" class="icon-btn" aria-label="Toggle sidebar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+
+    <div class="logo" aria-label="RubikPRO">
+      <span class="logo-r">R</span>ubik<span class="logo-pro">PRO</span>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Trainer modes">
+      <button class="mode-tab active" data-mode="study" role="tab" title="Study: see case + algorithm">Study</button>
+      <button class="mode-tab" data-mode="recognition" role="tab" title="Recognition: hide algorithm, self-test">Recog</button>
+      <button class="mode-tab" data-mode="drill" role="tab" title="Drill: random cases, timed">Drill</button>
+      <button class="mode-tab" data-mode="effect" role="tab" title="Effect Demo: see algorithm effect">Effect</button>
+    </nav>
+
+    <div id="global-stats" aria-live="polite"></div>
+
+    <div class="header-right">
+      <div id="srs-badge" class="srs-badge" title="SRS due cards">
+        <span class="srs-icon">🧠</span>
+        <span id="srs-count">0</span>
+      </div>
+      <input type="search" id="search-input" placeholder="Search alg…" autocomplete="off" aria-label="Search algorithms" />
+      <button class="icon-btn" id="btn-focus" title="Focus mode (F)" aria-label="Focus mode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══ SIDEBAR ══════════════════════════════════════════════ -->
+  <aside id="sidebar" aria-label="Algorithm list">
+    <div class="cat-tabs" role="tablist">
+      <button class="cat-tab active" data-cat="ALL" role="tab">ALL</button>
+      <button class="cat-tab" data-cat="F2L" role="tab">F2L</button>
+      <button class="cat-tab" data-cat="OLL" role="tab">OLL</button>
+      <button class="cat-tab" data-cat="PLL" role="tab">PLL</button>
+    </div>
+
+    <div class="sidebar-tools">
+      <div id="group-filter" class="group-filter"></div>
+      <div class="sort-row">
+        <select id="sort-select" aria-label="Sort algorithms">
+          <option value="default">Default order</option>
+          <option value="random">Random</option>
+          <option value="difficulty">Hardest first</option>
+          <option value="least-practiced">Least practiced</option>
+          <option value="favorites">Favorites first</option>
+          <option value="mistakes">Most mistakes</option>
+        </select>
+      </div>
+    </div>
+
+    <ul id="alg-list" role="listbox" aria-label="Algorithm list"></ul>
+
+    <div class="sidebar-footer">
+      <button class="btn btn-sm" id="btn-export">↓ Export</button>
+      <button class="btn btn-sm" id="btn-import">↑ Import</button>
+      <button class="btn btn-sm btn-danger-sm" id="btn-reset-data">Reset</button>
+    </div>
+  </aside>
+
+  <div id="sidebar-overlay" aria-hidden="true"></div>
+
+  <!-- ═══ MAIN ════════════════════════════════════════════════ -->
+  <main id="main">
+
+    <!-- ── Algorithm Header ─── -->
+    <div class="alg-header card" id="alg-header">
+      <div class="alg-header-info">
+        <div class="alg-breadcrumb" id="alg-breadcrumb">F2L › Back Right</div>
+        <h2 class="alg-title" id="alg-title">Loading…</h2>
+        <div class="alg-meta-row">
+          <div class="difficulty-stars" id="alg-difficulty" aria-label="Difficulty"></div>
+          <div id="alg-tags" class="tag-row"></div>
+          <div id="review-badge" class="review-badge" hidden>⚠ Needs Review</div>
+        </div>
+      </div>
+      <div class="alg-header-actions">
+        <button class="icon-btn" id="btn-copy" title="Copy algorithm" aria-label="Copy algorithm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-favorite" title="Favorite" aria-label="Toggle favorite" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="fav-icon"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-master" title="Mark mastered" aria-label="Toggle mastered" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="master-icon"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- ── Navigation Row ─── -->
+    <div class="nav-row">
+      <div class="nav-btns">
+        <button class="btn btn-nav" id="btn-prev-alg" title="Previous (↑)" aria-label="Previous algorithm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="18 15 12 9 6 15"/></svg>
+        </button>
+        <button class="btn btn-nav" id="btn-next-alg" title="Next (↓)" aria-label="Next algorithm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <button class="btn btn-accent" id="btn-random" title="Random (N)">🎲 Random</button>
+        <button class="btn btn-purple" id="btn-srs">🧠 SRS Next</button>
+      </div>
+      <div class="kbd-hints" aria-label="Keyboard shortcuts">
+        <kbd title="Play/Pause">Space</kbd>
+        <kbd title="Step">← →</kbd>
+        <kbd title="Navigate">↑ ↓</kbd>
+        <kbd title="Reset">R</kbd>
+        <kbd title="Random">N</kbd>
+      </div>
+    </div>
+
+    <!-- ── Main Content Grid ─── -->
+    <div class="content-grid">
+
+      <!-- LEFT COLUMN -->
+      <div class="col-left">
+
+        <!-- 3D Cube -->
+        <div class="card cube-card" id="cube-card">
+          <div class="cube-header">
+            <span class="card-label">CUBE STATE</span>
+            <div id="mode-indicator" class="mode-indicator">STUDY</div>
+          </div>
+          <div id="cube-container" aria-label="3D Rubik's cube visualization">
+            <canvas id="cube-canvas"></canvas>
+          </div>
+          <div id="move-display" class="move-display" aria-live="polite">
+            <span class="move-idle">Ready</span>
+          </div>
+          <div class="progress-section">
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div id="move-progress-bar"></div>
+            </div>
+            <div id="move-counter" class="move-counter">0 / 0</div>
+          </div>
+        </div>
+
+        <!-- Algorithm Display -->
+        <div class="card" id="alg-display-card">
+          <div class="card-label">ALGORITHM</div>
+          <div id="alg-string" class="alg-string"></div>
+          <div id="alg-moves" class="alg-moves" aria-label="Algorithm moves"></div>
+          <div id="alg-hidden-overlay" class="alg-hidden-overlay" hidden>
+            <button class="btn btn-accent" id="btn-reveal-alg">👁 Reveal Algorithm</button>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="card controls-card">
+          <div class="card-label">CONTROLS</div>
+          <div class="controls-row">
+            <button class="btn btn-play" id="btn-play" aria-label="Play/Pause">
+              <svg id="play-icon" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span id="play-label">Play</span>
+            </button>
+            <button class="btn btn-step" id="btn-prev-step" title="Previous step (←)" aria-label="Previous step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button class="btn btn-step" id="btn-next-step" title="Next step (→)" aria-label="Next step">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button class="btn btn-danger-outline" id="btn-reset" title="Reset (R)" aria-label="Reset">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-6.86L1 10"/></svg>
+              Reset
+            </button>
+          </div>
+          <div class="speed-row">
+            <span class="speed-label">Speed</span>
+            <div class="speed-btns">
+              <button class="speed-btn" data-speed="0.25">0.25×</button>
+              <button class="speed-btn" data-speed="0.5">0.5×</button>
+              <button class="speed-btn active" data-speed="1">1×</button>
+              <button class="speed-btn" data-speed="2">2×</button>
+              <button class="speed-btn" data-speed="4">4×</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Self-Test (Study/Recognition) -->
+        <div class="card self-test-card" id="self-test-card">
+          <div class="card-label">SELF TEST</div>
+          <p class="hint-text">Perform the algorithm, then rate your recall:</p>
+          <div class="test-btns">
+            <button class="btn btn-success" id="btn-correct">✓ Correct</button>
+            <button class="btn btn-danger-outline" id="btn-wrong">✗ Wrong</button>
+          </div>
+        </div>
+
+        <!-- Drill Panel (shown in Drill mode) -->
+        <div class="card drill-panel" id="drill-panel" hidden>
+          <div class="card-label">DRILL SESSION</div>
+          <div class="drill-stats-row">
+            <div class="drill-stat"><span id="drill-correct">0</span><small>Correct</small></div>
+            <div class="drill-stat"><span id="drill-wrong">0</span><small>Wrong</small></div>
+            <div class="drill-stat"><span id="drill-streak">0</span><small>Streak</small></div>
+            <div class="drill-stat"><span id="drill-timer">0:00</span><small>Time</small></div>
+          </div>
+          <div class="drill-actions">
+            <button class="btn btn-success" id="drill-btn-correct">✓ Got it</button>
+            <button class="btn btn-danger-outline" id="drill-btn-wrong">✗ Missed</button>
+            <button class="btn btn-accent" id="drill-btn-next">Next →</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="col-right">
+
+        <!-- Progress Stats -->
+        <div class="card stats-card">
+          <div class="card-label">PROGRESS</div>
+          <div class="stats-grid">
+            <div class="stat-box stat-correct">
+              <div class="stat-val" id="stat-correct">0</div>
+              <div class="stat-lbl">Correct</div>
+            </div>
+            <div class="stat-box stat-wrong">
+              <div class="stat-val" id="stat-wrong">0</div>
+              <div class="stat-lbl">Wrong</div>
+            </div>
+            <div class="stat-box stat-srs">
+              <div class="stat-val" id="stat-srs">L0</div>
+              <div class="stat-lbl">SRS Level</div>
+            </div>
+            <div class="stat-box stat-streak">
+              <div class="stat-val" id="stat-streak">0</div>
+              <div class="stat-lbl">Streak</div>
+            </div>
+          </div>
+          <div class="mastery-bar-wrap">
+            <div class="mastery-bar-label">Mastery</div>
+            <div class="mastery-bar-track"><div id="mastery-bar" class="mastery-bar-fill"></div></div>
+            <div class="mastery-bar-pct" id="mastery-pct">0%</div>
+          </div>
+        </div>
+
+        <!-- Fingertrick Guide -->
+        <div class="card fingertrick-card">
+          <div class="card-label">FINGERTRICKS</div>
+          <div class="ft-legend">
+            <span class="ft-legend-item" style="--c:#3b82f6">Push</span>
+            <span class="ft-legend-item" style="--c:#ef4444">Pinch</span>
+            <span class="ft-legend-item" style="--c:#f97316">Middle</span>
+            <span class="ft-legend-item" style="--c:#a855f7">Thumb</span>
+          </div>
+          <div id="fingertrick-guide" class="fingertrick-list"></div>
+        </div>
+
+        <!-- Notation Reference -->
+        <div class="card notation-card">
+          <button class="card-label collapsible-trigger" data-target="notation-body" aria-expanded="true">
+            NOTATION GUIDE <span class="collapse-arrow">▾</span>
+          </button>
+          <div id="notation-body" class="notation-grid">
+            <div class="notation-item"><code>R</code><span>Right CW</span></div>
+            <div class="notation-item"><code>R'</code><span>Right CCW</span></div>
+            <div class="notation-item"><code>U</code><span>Top CW</span></div>
+            <div class="notation-item"><code>U'</code><span>Top CCW</span></div>
+            <div class="notation-item"><code>F</code><span>Front CW</span></div>
+            <div class="notation-item"><code>F'</code><span>Front CCW</span></div>
+            <div class="notation-item"><code>L</code><span>Left CW</span></div>
+            <div class="notation-item"><code>B</code><span>Back CW</span></div>
+            <div class="notation-item"><code>D</code><span>Down CW</span></div>
+            <div class="notation-item"><code>M</code><span>Middle ↓</span></div>
+            <div class="notation-item"><code>r</code><span>Wide R</span></div>
+            <div class="notation-item"><code>x y z</code><span>Rotation</span></div>
+            <div class="notation-item"><code>2</code><span>Double turn</span></div>
+            <div class="notation-item"><code>'</code><span>Inverse</span></div>
+          </div>
+        </div>
+
+        <!-- Face Colors -->
+        <div class="card colors-card">
+          <button class="card-label collapsible-trigger" data-target="colors-body" aria-expanded="true">
+            FACE COLORS <span class="collapse-arrow">▾</span>
+          </button>
+          <div id="colors-body" class="colors-grid">
+            <div class="color-item"><span class="color-swatch" style="background:#facc15"></span>U Yellow</div>
+            <div class="color-item"><span class="color-swatch" style="background:#f1f5f9"></span>D White</div>
+            <div class="color-item"><span class="color-swatch" style="background:#ef4444"></span>F Red</div>
+            <div class="color-item"><span class="color-swatch" style="background:#f97316"></span>B Orange</div>
+            <div class="color-item"><span class="color-swatch" style="background:#3b82f6"></span>R Blue</div>
+            <div class="color-item"><span class="color-swatch" style="background:#22c55e"></span>L Green</div>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="card timer-card">
+          <div class="card-label">SESSION TIMER</div>
+          <div id="timer-display" class="timer-display">00:00</div>
+          <div class="timer-row">
+            <button class="btn btn-accent" id="btn-timer">▶ Start</button>
+            <div class="timer-stats">
+              <span>Best: <strong id="timer-best">—</strong></span>
+              <span>Avg: <strong id="timer-avg">—</strong></span>
+            </div>
+          </div>
+          <div id="timer-history" class="timer-history"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      RubikPRO · Offline-first PWA · No backend · <span id="alg-count">0</span> algorithms
+    </footer>
+
+  </main>
+
+  <!-- ═══ FOCUS MODE OVERLAY ══════════════════════════════════ -->
+  <div id="focus-overlay" class="focus-overlay" hidden aria-modal="true" role="dialog">
+    <div class="focus-content">
+      <div id="focus-cube-container"></div>
+      <div id="focus-move" class="focus-move">Ready</div>
+      <div id="focus-alg-name" class="focus-alg-name"></div>
+      <button class="btn btn-accent focus-play-btn" id="focus-btn-play">▶ Play</button>
+      <button class="focus-close" id="btn-focus-close" aria-label="Close focus mode">✕</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Toast notifications -->
+<div id="toast" role="alert" aria-live="assertive"></div>
+
+<!-- Validation badge -->
+<div id="validation-badge" class="validation-badge" hidden></div>
+
+<!-- ═══ SCRIPTS ══════════════════════════════════════════════ -->
+<script src="js/data/data.js"></script>
+<script src="js/data/data-patch.js"></script>
+<script src="js/core/parser.js"></script>
+<script src="js/cube/cube-state.js"></script>
+<script src="js/cube/cube3d.js"></script>
+<script src="js/ui/fingertricks.js"></script>
+<script src="js/core/trainer.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+  // Register service worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "name": "RubikPRO — Speedcubing Trainer",
+  "short_name": "RubikPRO",
+  "description": "F2L, OLL, PLL trainer with SRS, fingertricks, drill mode, and offline support.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#070d18",
+  "theme_color": "#00f5c3",
+  "categories": ["education", "games", "sports"],
+  "lang": "en",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Random Drill",
+      "short_name": "Drill",
+      "description": "Start a random drill session",
+      "url": "./?mode=drill",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
